@@ -1,0 +1,9 @@
+best_model_path=/ros2_ws/my_code/part2/models/best_model.zip
+episode=751
+total_timesteps=374801
+stage=v8_resume_400k
+success@30=0.833
+any3s@30=0.867
+mean_final_dist@30=0.421
+score=104.579
+saved_at=2026-11-21 14:16:23

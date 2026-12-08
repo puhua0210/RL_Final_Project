@@ -1,0 +1,11 @@
+Task E Evaluation Summary
+========================================
+Model: /ros2_ws/my_code/part2/models/best_model.zip
+Seed: 123
+Source CSV: /ros2_ws/my_code/part2/logs/test_v8_100ep_seed123.csv
+Success rate: 82/100 (82.0%)
+Mean episode reward: 1749.80
+Collision rate: 10/100 (10.0%)
+Mean final distance to target: 0.658 m
+Mean final yaw error: 13.8 deg
+Termination reasons: collision=10, horizon_complete=86, out_of_bounds=4
