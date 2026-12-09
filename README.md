@@ -1,6 +1,44 @@
 # 四旋翼無人機強化學習避障專案 (Task E — Dueling Double DQN)
 
-本專案為 ROS 2 Iron + Gazebo Classic (NSYSU Drone) 模擬環境下的四旋翼避障與定點懸停實作，採用自定義 **Dueling Double DQN (`D3QN`)** 完成 **Task E (Obstacle Avoidance)**。本倉庫主要整理最終定案版本 (`v8`) 的程式碼、模型、評測紀錄與策略分析，供討論作法與撰寫報告參考。
+本專案為 ROS 2 Iron + Gazebo Classic (NSYSU Drone) 模擬環境下的四旋翼避障與定點懸停實作，採用自定義 **Dueling Double DQN (`D3QN`)** 完成 **Task E (Obstacle Avoidance)**。本倉庫整理最終定案版本 (`v8`) 的程式碼、模型、評測紀錄與策略分析，供同學重現 Demo、討論作法與撰寫報告參考。
+
+---
+
+## 快速 Demo 步驟 (有畫面 GUI + 綠色目標標記)
+
+> **前置條件**：請先準備課程官方模擬器環境 ([NSYSU-ARL/Assignment2](https://github.com/NSYSU-ARL/Assignment2) Docker 容器)，並將本專案放進掛載到容器的目錄 (例如 `/ros2_ws/my_code/RL_Final_Project`)。  
+> **擾動設定**：本專案與作業共用同一組參考擾動 (`motionSmallNoise=0.05`, `motionDriftNoise=0.10`, `motionDriftNoiseTime=5.0`)，若你的容器已依 HW2 Part 1 設定過 `drone.yaml` 則完全相同，無須再更動。
+
+### 1. 開啟兩個視窗進入容器與 VNC 畫面
+- **主機端 (開兩個終端機)**：
+  - 視窗 1 啟動並進入容器：
+    ```bash
+    ./run_docker.sh
+    ```
+  - 視窗 2 進入同一個運行中的容器 (或同樣執行 `./run_docker.sh`)：
+    ```bash
+    docker exec -it nsysu_drone_vnc bash
+    ```
+- **連線 VNC 觀看畫面**：開啟 TurboVNC Viewer 連線至 `localhost:5901` (密碼 `nsysudrone`)。
+- **安裝固定版本套件 (首次執行)**：
+  ```bash
+  pip install -r /ros2_ws/my_code/RL_Final_Project/requirements.txt
+  ```
+
+### 2. 啟動 Gazebo GUI 與執行 Demo
+- **視窗 1** (啟動含 3 根紅柱的 `task_e.world` 畫面)：
+  ```bash
+  GALLIUM_DRIVER=d3d12 ros2 launch nsysu_drone_bringup nsysu_drone_bringup.launch.py \
+    world:=/ros2_ws/my_code/RL_Final_Project/part2/worlds/task_e.world
+  ```
+  *(若於純 Linux NVIDIA 環境，亦可改用 `launch_drone world:=/ros2_ws/my_code/RL_Final_Project/part2/worlds/task_e.world`)*
+
+- **視窗 2** (執行 5 回合確定性 Demo，會於 Gazebo 顯示綠色目標球體，隨時可 `Ctrl+C` 停止)：
+  ```bash
+  cd /ros2_ws/my_code/RL_Final_Project/part2
+  python3 test.py --model models/best_model.zip --episodes 5 --seed 42 --show-target --verbose
+  ```
+  *(若想測試其他隨機目標點，可將 `--seed 42` 改為 `--seed 123` 或任意整數。)*
 
 ---
 
@@ -20,7 +58,8 @@
 
 ```text
 RL_Final_Project/
-├── README.md                          # 本說明文件
+├── README.md                          # 本說明文件 (含快速 GUI Demo 步驟)
+├── requirements.txt                   # 固定版本 Python 相依套件
 └── part2/
     ├── report.md                      # 完整策略設計、獎勵公式與 v1~v8 歷代演進紀錄 (建議優先閱讀)
     ├── drone_env.py                   # Gymnasium Task E 環境 (25 維相對觀測、Discrete(9)、官方 4 步驟重置)
